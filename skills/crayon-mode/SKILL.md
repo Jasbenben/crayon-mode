@@ -147,7 +147,7 @@ function explode(pos) {
 | `quality` | `'auto'` | `'auto'` drops internal resolution below ~55 fps; or `'high'`, `'medium'`, `'low'` |
 | `clock` | `performance.now` | `() => seconds`, for replays or frame-exact video capture |
 
-`crayon.wink = true` makes the sun wink.
+`crayon.wink = true` makes the sun wink. `crayon.sunOverride = { x: 0.5, y: 0.3, size: 0.15 }` places and sizes the sun yourself (screen fractions, y from the top), e.g. for a cutscene; `null` puts it back in its corner.
 
 ## 7. Take the "after" shots and look at them
 

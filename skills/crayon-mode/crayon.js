@@ -331,7 +331,11 @@ void main() {
 // the same scene always gets the same look, whatever order things were converted in.
 function pathKey(o) {
   const parts = [];
-  for (let n = o; n; n = n.parent) parts.push(`${n.name}#${n.parent ? n.parent.children.indexOf(n) : 0}`);
+  for (let n = o; n; n = n.parent) {
+    // index among same-named siblings only, so unrelated objects added elsewhere don't reshuffle seeds
+    const same = n.parent ? n.parent.children.filter((c) => c.name === n.name) : [n];
+    parts.push(`${n.name}#${same.indexOf(n)}`);
+  }
   return parts.join('/');
 }
 
@@ -369,6 +373,7 @@ export class CrayonMode {
     this.opts = { ...DEFAULTS, ...options };
     this.enabled = false;
     this.wink = false; // set true to make the sun wink
+    this.sunOverride = null; // { x, y, size } in screen fractions (y from the top) to place the sun yourself
     this._meshes = new Map();
     this._seq = 0;
     this._last = null;
@@ -476,6 +481,11 @@ export class CrayonMode {
     const inset = size.y * 0.17;
     u.uSunR.value = R;
     u.uSunPos.value.set(this.opts.sunCorner === 'left' ? inset : size.x - inset, size.y - inset);
+    if (this.sunOverride) {
+      // e.g. a cutscene that tilts up to the sun
+      u.uSunR.value = size.y * this.sunOverride.size;
+      u.uSunPos.value.set(size.x * this.sunOverride.x, size.y * (1 - this.sunOverride.y));
+    }
     r.render(this.postScene, this.postCam);
   }
 
